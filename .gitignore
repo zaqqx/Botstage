@@ -1,0 +1,18 @@
+# Fichiers sensibles
+config
+email.txt
+template_message.txt
+
+# CV personnel
+*.pdf
+
+# Fichiers Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/

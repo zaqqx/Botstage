@@ -1,0 +1,3 @@
+entreprise1@example.com
+entreprise2@example.com
+entreprise3@example.com
