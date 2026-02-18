@@ -170,15 +170,17 @@ def main():
         
         # Cool down entre chaque email (sauf pour le dernier)
         if i < len(emails) - 1:
-            # Pause longue tous les 5 emails
-            if (i + 1) % 5 == 0:
+            # Pause longue tous les 10 emails
+            if (i + 1) % 10 == 0:
                 import random
-                wait_time = random.randint(60, 120)  # Entre 1 et 2 minutes
-                print(f"⏳ Pause longue de {wait_time} secondes (après 5 emails)...")
+                wait_time = random.randint(30, 45)  # Entre 30 et 45 secondes
+                print(f"⏳ Pause longue de {wait_time} secondes (après 10 emails)...")
                 time.sleep(wait_time)
             else:
-                print("⏳ Pause de 5 secondes...")
-                time.sleep(5)
+                import random
+                wait_time = random.randint(5, 10)  # Entre 5 et 10 secondes
+                print(f"⏳ Pause de {wait_time} secondes...")
+                time.sleep(wait_time)
     
     # Résumé
     print("\n" + "=" * 60)
