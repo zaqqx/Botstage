@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}{{ c.email }}{% endblock %}
+{% block contenu %}
+<section class="bloc etroit">
+  <p><a href="{{ url_for('contacts') }}">← Contacts</a></p>
+  <h2>{{ c.entreprise or c.email }}</h2>
+  <form method="post" class="formulaire">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Email <input name="email" type="email" value="{{ c.email }}" required></label>
+    <label>Entreprise <input name="entreprise" value="{{ c.entreprise }}"></label>
+    <label>Interlocuteur <input name="contact" value="{{ c.contact }}"></label>
+    <label>Poste / domaine <input name="poste" value="{{ c.poste }}"></label>
+    <label>Ville <input name="ville" value="{{ c.ville }}"></label>
+    <label>Statut
+      <select name="statut">{% for cle, libelle in STATUTS.items() %}<option value="{{ cle }}" {{ 'selected' if c.statut == cle }}>{{ libelle }}</option>{% endfor %}</select>
+    </label>
+    <label>Notes <textarea name="notes" rows="3" placeholder="Ex. relancé par téléphone le 12/01">{{ c.notes }}</textarea></label>
+    {% if c.erreur %}<p class="flash erreur">Dernière erreur : {{ c.erreur }}</p>{% endif %}
+    <div class="actions">
+      <button class="bouton">Enregistrer</button>
+      <a class="bouton secondaire" href="{{ url_for('apercu_contact', contact_id=c.id) }}">Voir le mail</a>
+    </div>
+  </form>
+  <form method="post" action="{{ url_for('contact_supprimer', contact_id=c.id) }}" onsubmit="return confirm('Supprimer ce contact ?');">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="lien-danger">Supprimer ce contact</button>
+  </form>
+</section>
+{% endblock %}

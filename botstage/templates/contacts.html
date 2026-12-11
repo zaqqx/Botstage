@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block titre %}Contacts{% endblock %}
+{% block contenu %}
+<div class="grille">
+  <section class="bloc">
+    <h2>Ajouter un contact</h2>
+    <form method="post" action="{{ url_for('contacts_ajouter') }}" class="formulaire">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input name="email" type="email" placeholder="email@entreprise.fr *" required>
+      <input name="entreprise" placeholder="Entreprise">
+      <input name="contact" placeholder="Interlocuteur (ex. Madame Martin)">
+      <input name="poste" placeholder="Poste / domaine">
+      <input name="ville" placeholder="Ville">
+      <button class="bouton">Ajouter</button>
+    </form>
+  </section>
+  <section class="bloc">
+    <h2>Importer en masse</h2>
+    <form method="post" action="{{ url_for('contacts_importer') }}" enctype="multipart/form-data" class="formulaire">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="discret">Fichier CSV (colonnes : email, entreprise, contact, poste, ville) ou .txt (une adresse par ligne)
+        <input type="file" name="fichier" accept=".csv,.txt">
+      </label>
+      <textarea name="texte" rows="4" placeholder="…ou colle ici des adresses ou un tableau copié depuis Excel"></textarea>
+      <button class="bouton">Importer</button>
+      <p class="discret">Les doublons et les adresses invalides sont écartés automatiquement.</p>
+    </form>
+  </section>
+</div>
+
+<section class="bloc">
+  <div class="entete-liste">
+    <form method="get" class="ligne">
+      <input name="q" value="{{ recherche }}" placeholder="Rechercher…">
+      <select name="statut" onchange="this.form.submit()">
+        <option value="">Tous ({{ compteurs['total'] }})</option>
+        {% for cle, libelle in STATUTS.items() %}
+          <option value="{{ cle }}" {{ 'selected' if statut == cle }}>{{ libelle }} ({{ compteurs[cle] }})</option>
+        {% endfor %}
+      </select>
+      <button class="bouton secondaire petit">Filtrer</button>
+    </form>
+    <div class="ligne">
+      {% if compteurs['echec'] %}
+      <form method="post" action="{{ url_for('contacts_relancer_echecs') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="bouton secondaire petit">↻ Remettre les {{ compteurs['echec'] }} échec(s) à envoyer</button>
+      </form>
+      {% endif %}
+      <a class="bouton secondaire petit" href="{{ url_for('contacts_export') }}">⬇ Exporter (CSV)</a>
+    </div>
+  </div>
+  {% if contacts %}
+  <table>
+    <thead><tr><th>Email</th><th>Entreprise</th><th>Contact</th><th>Poste</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    {% for c in contacts %}
+      <tr>
+        <td><a href="{{ url_for('contact_fiche', contact_id=c.id) }}">{{ c.email }}</a></td>
+        <td>{{ c.entreprise }}</td>
+        <td>{{ c.contact }}</td>
+        <td>{{ c.poste }}</td>
+        <td>
+          <form method="post" action="{{ url_for('contact_statut', contact_id=c.id) }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <select name="statut" class="badge {{ c.statut }}" onchange="this.form.submit()">
+              {% for cle, libelle in STATUTS.items() %}<option value="{{ cle }}" {{ 'selected' if c.statut == cle }}>{{ libelle }}</option>{% endfor %}
+            </select>
+          </form>
+          {% if c.erreur %}<div class="discret petit-texte">{{ c.erreur }}</div>{% endif %}
+          {% if c.envoye_le %}<div class="discret petit-texte">le {{ c.envoye_le[:16].replace('T', ' à ') }}</div>{% endif %}
+        </td>
+        <td class="droite"><a class="petit-texte" href="{{ url_for('apercu_contact', contact_id=c.id) }}">Aperçu</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="discret">Aucun contact{% if statut or recherche %} pour ce filtre{% endif %}.</p>
+  {% endif %}
+</section>
+{% endblock %}

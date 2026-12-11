@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<section class="cartes">
+  <a class="carte" href="{{ url_for('contacts', statut='a_envoyer') }}"><span class="chiffre">{{ compteurs['a_envoyer'] }}</span><span>à envoyer</span></a>
+  <a class="carte" href="{{ url_for('contacts', statut='envoye') }}"><span class="chiffre">{{ compteurs['envoye'] }}</span><span>envoyés</span></a>
+  <a class="carte" href="{{ url_for('contacts', statut='repondu') }}"><span class="chiffre">{{ compteurs['repondu'] }}</span><span>réponses</span></a>
+  <a class="carte {{ 'alerte' if compteurs['echec'] + compteurs['invalide'] }}" href="{{ url_for('contacts', statut='echec') }}"><span class="chiffre">{{ compteurs['echec'] + compteurs['invalide'] }}</span><span>échecs</span></a>
+  <div class="carte"><span class="chiffre">{{ envoyes_jour }}<small>/{{ limite_jour }}</small></span><span>aujourd'hui</span></div>
+</section>
+
+<div class="grille">
+  <section class="bloc">
+    <h2>{% if pret %}✅ Tout est prêt{% else %}Avant d'envoyer{% endif %}</h2>
+    <ul class="etapes">
+      {% for p in points %}
+        <li class="{{ 'ok' if p.ok else ('conseil' if not p.bloquant else 'ko') }}">
+          <span class="icone">{{ '✔' if p.ok else ('💡' if not p.bloquant else '✖') }}</span>
+          <div><strong>{{ p.titre }}</strong><br><span class="discret">{{ p.detail }}</span></div>
+          {% if not p.ok %}<a class="bouton petit" href="{{ p.lien }}">Corriger</a>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="bloc" id="envoi" data-en-cours="{{ 1 if etat.en_cours else 0 }}">
+    <h2>Envoi</h2>
+    <div id="panneau-attente" {% if etat.en_cours %}hidden{% endif %}>
+      {% if prochain_lot %}
+        <p>Prochain envoi : <strong>{{ prochain_lot }}</strong> candidature(s), durée estimée <strong>{{ duree }}</strong>.</p>
+      {% elif compteurs['a_envoyer'] %}
+        <p>Limite du jour atteinte. Les {{ compteurs['a_envoyer'] }} contact(s) restant(s) pourront partir demain.</p>
+      {% else %}
+        <p>Aucun contact en attente. <a href="{{ url_for('contacts') }}">Ajoute des contacts</a>.</p>
+      {% endif %}
+      <div class="actions">
+        <form method="post" action="{{ url_for('envoi_test') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="bouton secondaire">📨 M'envoyer un test</button>
+        </form>
+        {% if prochain_lot %}
+        <form method="post" action="{{ url_for('envoi_demarrer') }}" class="ligne"
+              onsubmit="return confirm('Envoyer ' + (this.nombre.value || '{{ prochain_lot }}') + ' candidature(s) ?');">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label class="discret">Combien ? <input type="number" name="nombre" min="1" max="{{ prochain_lot }}" placeholder="{{ prochain_lot }}" class="court"></label>
+          <button class="bouton" {% if not pret %}disabled title="Corrige d'abord les points à gauche"{% endif %}>🚀 Lancer l'envoi</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    <div id="panneau-progression" {% if not etat.en_cours %}hidden{% endif %}>
+      <div class="progression"><div id="barre" style="width:0%"></div></div>
+      <p id="texte-progression" class="discret"></p>
+      <form method="post" action="{{ url_for('envoi_arreter') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="bouton danger">⏸ Mettre en pause</button>
+      </form>
+    </div>
+    <p id="message-etat" class="etat">{{ etat.message }}</p>
+    <ul id="evenements" class="evenements">
+      {% for e in etat.evenements|reverse %}
+        <li class="{{ 'ok' if e.ok else 'ko' }}">{{ e.heure }} · {{ e.email }} {% if not e.ok %}· {{ e.detail }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="bloc">
+  <h2>Activité récente</h2>
+  {% if journal %}
+  <table>
+    <thead><tr><th>Quand</th><th>Adresse</th><th>Résultat</th></tr></thead>
+    <tbody>
+    {% for j in journal %}
+      <tr><td>{{ j.quand.replace('T', ' ') }}</td><td>{{ j.email }}</td>
+        <td>{% if j.resultat == 'envoye' %}<span class="badge envoye">Envoyé</span>{% else %}<span class="badge echec">Échec</span> <span class="discret">{{ j.detail }}</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="discret">Rien pour l'instant.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script>suivreEnvoi();</script>{% endblock %}

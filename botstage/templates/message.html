@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titre %}Message{% endblock %}
+{% block contenu %}
+<div class="grille">
+  <section class="bloc">
+    <h2>Ton message</h2>
+    <form method="post" class="formulaire" id="form-message">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Sujet <input name="sujet" id="sujet" value="{{ sujet }}" placeholder="Candidature stage {poste|développement} – {entreprise}"></label>
+      <label>Texte <textarea name="corps" id="corps" rows="18" placeholder="Bonjour {contact|Madame, Monsieur},&#10;&#10;…">{{ corps }}</textarea></label>
+      <div class="actions">
+        <button class="bouton">Enregistrer</button>
+      </div>
+    </form>
+    <form method="post" action="{{ url_for('envoi_test') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="bouton secondaire">📨 M'envoyer un test</button>
+      <span class="discret">(enregistre d'abord tes modifications)</span>
+    </form>
+  </section>
+  <section class="bloc">
+    <h2>Aperçu {% if exemple %}<small class="discret">pour {{ exemple.entreprise or exemple.email }}</small>{% endif %}</h2>
+    <div class="mail">
+      <div class="mail-entete"><span class="discret">Sujet :</span> <strong id="apercu-sujet"></strong></div>
+      <pre class="mail-corps" id="apercu-corps"></pre>
+    </div>
+    <p id="apercu-alerte" class="flash attention" hidden></p>
+    <h3>Variables disponibles</h3>
+    <p class="discret">Clique pour insérer. Ajoute une valeur par défaut avec <code>|</code> : <code>{contact|Madame, Monsieur}</code>.</p>
+    <div class="variables">
+      {% for v in variables %}<button type="button" class="puce" data-var="{{ '{' ~ v ~ '}' }}">{{ '{' ~ v ~ '}' }}</button>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script>editeurMessage();</script>{% endblock %}

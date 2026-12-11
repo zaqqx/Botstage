@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Aperçu{% endblock %}
+{% block contenu %}
+<section class="bloc etroit">
+  <p><a href="{{ url_for('contacts') }}">← Contacts</a></p>
+  <h2>Mail pour {{ c.entreprise or c.email }}</h2>
+  <div class="mail">
+    <div class="mail-entete"><span class="discret">À :</span> {{ c.email }}<br><span class="discret">Sujet :</span> <strong>{{ sujet }}</strong></div>
+    <pre class="mail-corps">{{ corps }}</pre>
+  </div>
+  <p><a href="{{ url_for('message') }}">Modifier le message</a></p>
+</section>
+{% endblock %}

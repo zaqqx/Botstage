@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf }}">
+  <title>{% block titre %}BotStage{% endblock %} · BotStage</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="barre">
+    <a class="logo" href="{{ url_for('accueil') }}">📧 BotStage</a>
+    <nav>
+      {% set page = request.endpoint or '' %}
+      <a href="{{ url_for('accueil') }}" class="{{ 'actif' if page == 'accueil' }}">Tableau de bord</a>
+      <a href="{{ url_for('contacts') }}" class="{{ 'actif' if page.startswith('contact') }}">Contacts</a>
+      <a href="{{ url_for('message') }}" class="{{ 'actif' if page == 'message' }}">Message</a>
+      <a href="{{ url_for('reglages') }}" class="{{ 'actif' if page == 'reglages' }}">Réglages</a>
+    </nav>
+    {% if en_cours %}<span class="pastille-envoi" title="Envoi en cours">● Envoi en cours</span>{% endif %}
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for categorie, texte in messages %}
+        <div class="flash {{ categorie }}">{{ texte }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block contenu %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

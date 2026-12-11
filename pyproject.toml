@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "botstage"
+version = "2.0.0"
+description = "Envoi de candidatures de stage, piloté depuis un dashboard local"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["flask>=3.0"]
+
+[project.optional-dependencies]
+trousseau = ["keyring>=24"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+botstage = "botstage.__main__:main"
+
+[tool.setuptools]
+packages = ["botstage"]
+
+[tool.setuptools.package-data]
+botstage = ["templates/*.html", "static/*"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

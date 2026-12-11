@@ -1,18 +1,27 @@
-# Fichiers sensibles
+# Tes données (contacts, message, CV, mot de passe, historique) : jamais sur GitHub
+donnees/
+*.db
+*.sqlite
+*.sqlite3
+
+# Anciens fichiers de la v1
 config
 email.txt
 template_message.txt
-
-# CV personnel
 *.pdf
 
-# Fichiers Python
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-
-# Distribution / packaging
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
 dist/
 build/
 *.egg-info/
+
+# Fichiers locaux et système
+.env
+.DS_Store
+Thumbs.db

@@ -1,0 +1,15 @@
+Sujet: Candidature stage {poste|développement} – {entreprise}
+---
+Bonjour {contact|Madame, Monsieur},
+
+Actuellement étudiant en informatique, je suis à la recherche d'un stage en {poste|développement} et je serais ravi de rejoindre {entreprise}.
+
+Motivé et curieux, je suis prêt à m'investir pleinement dans les missions qui me seront confiées.
+
+Vous trouverez mon CV en pièce jointe. Je reste à votre disposition pour tout échange.
+
+Cordialement,
+
+Jean DUPONT
+Étudiant en informatique
+06 12 34 56 78
